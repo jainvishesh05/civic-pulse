@@ -14,6 +14,10 @@ This phase focuses on setting up the basic Django project structure with essenti
 
 1. **Clone and Setup Environment**
    ```bash
+   # Clone the repository
+   git clone https://github.com/YOUR_USERNAME/civic-pulse.git
+   cd civic-pulse
+   
    # Create virtual environment
    python -m venv issueEnv
    
@@ -24,7 +28,7 @@ This phase focuses on setting up the basic Django project structure with essenti
    source issueEnv/bin/activate
    
    # Install dependencies
-   pip install -r requirements.txt
+   pip install Django==4.2.7 Pillow python-decouple django-cors-headers djangorestframework
    ```
 
 2. **Initialize Django Project**
