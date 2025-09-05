@@ -1,0 +1,205 @@
+{% extends 'issues/base.html' %}
+
+{% block title %}Home - Civic Pulse{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8">
+        <!-- Welcome Section -->
+        <div class="jumbotron bg-light p-4 rounded mb-4">
+            <h1 class="display-6">
+                <i class="bi bi-heart-pulse-fill text-primary"></i>
+                Civic Pulse
+            </h1>
+            <p class="lead">Report and track community issues to make your neighborhood a better place.</p>
+            {% if user.is_authenticated %}
+                <a class="btn btn-primary btn-lg" href="{% url 'issues:report_issue' %}" role="button">
+                    <i class="bi bi-plus-circle"></i> Report New Issue
+                </a>
+            {% else %}
+                <a class="btn btn-primary btn-lg" href="{% url 'issues:signup' %}" role="button">
+                    <i class="bi bi-person-plus"></i> Join Us Today
+                </a>
+            {% endif %}
+        </div>
+
+        <!-- Statistics -->
+        <div class="row mb-4">
+            <div class="col-md-4">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h5 class="card-title text-primary">
+                            <i class="bi bi-list-ul"></i>
+                        </h5>
+                        <h3 class="text-primary">{{ total_issues }}</h3>
+                        <p class="card-text">Total Issues</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h5 class="card-title text-warning">
+                            <i class="bi bi-clock"></i>
+                        </h5>
+                        <h3 class="text-warning">
+                            {{ issues|length }}
+                        </h3>
+                        <p class="card-text">Recent Issues</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h5 class="card-title text-success">
+                            <i class="bi bi-check-circle"></i>
+                        </h5>
+                        <h3 class="text-success">
+                            {% for issue in issues %}
+                                {% if issue.status == 'resolved' %}{{ forloop.counter0|add:1 }}{% endif %}
+                            {% empty %}0{% endfor %}
+                        </h3>
+                        <p class="card-text">Resolved</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Issues List -->
+        <h2 class="mb-3">
+            <i class="bi bi-list-ul"></i> Recent Issues
+        </h2>
+        
+        {% if issues %}
+            {% for issue in issues %}
+                <div class="card issue-card mb-3">
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-8">
+                                <h5 class="card-title">
+                                    <a href="{% url 'issues:issue_detail' issue.id %}" class="text-decoration-none">
+                                        {{ issue.title }}
+                                    </a>
+                                </h5>
+                                <p class="card-text">{{ issue.description|truncatewords:20 }}</p>
+                                <p class="text-muted small">
+                                    <i class="bi bi-geo-alt"></i> {{ issue.location }}
+                                    <span class="ms-3">
+                                        <i class="bi bi-person"></i> {{ issue.reported_by.username }}
+                                    </span>
+                                    <span class="ms-3">
+                                        <i class="bi bi-calendar"></i> {{ issue.created_at|date:"M d, Y" }}
+                                    </span>
+                                </p>
+                            </div>
+                            <div class="col-md-4 text-md-end">
+                                {% if issue.image %}
+                                    <img src="{{ issue.image.url }}" class="img-fluid rounded mb-2" 
+                                         style="max-height: 100px; width: auto;" alt="Issue image">
+                                {% endif %}
+                                <div>
+                                    <span class="badge {{ issue.get_status_badge_class }} status-badge">
+                                        {{ issue.get_status_display }}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+
+            <!-- Pagination -->
+            {% if issues.has_other_pages %}
+                <nav aria-label="Issues pagination">
+                    <ul class="pagination justify-content-center">
+                        {% if issues.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page=1">First</a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ issues.previous_page_number }}">Previous</a>
+                            </li>
+                        {% endif %}
+
+                        <li class="page-item active">
+                            <span class="page-link">
+                                Page {{ issues.number }} of {{ issues.paginator.num_pages }}
+                            </span>
+                        </li>
+
+                        {% if issues.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ issues.next_page_number }}">Next</a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ issues.paginator.num_pages }}">Last</a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            {% endif %}
+        {% else %}
+            <div class="alert alert-info" role="alert">
+                <i class="bi bi-info-circle"></i>
+                No issues have been reported yet. Be the first to report an issue in your community!
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Sidebar -->
+    <div class="col-lg-4">
+        <!-- Quick Actions -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-lightning"></i> Quick Actions
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if user.is_authenticated %}
+                    <a href="{% url 'issues:report_issue' %}" class="btn btn-primary w-100 mb-2">
+                        <i class="bi bi-plus-circle"></i> Report Issue
+                    </a>
+                    <a href="{% url 'issues:profile' %}" class="btn btn-outline-secondary w-100 mb-2">
+                        <i class="bi bi-person"></i> My Profile
+                    </a>
+                {% else %}
+                    <a href="{% url 'issues:signup' %}" class="btn btn-primary w-100 mb-2">
+                        <i class="bi bi-person-plus"></i> Sign Up
+                    </a>
+                    <a href="{% url 'issues:login' %}" class="btn btn-outline-secondary w-100 mb-2">
+                        <i class="bi bi-box-arrow-in-right"></i> Login
+                    </a>
+                {% endif %}
+                <a href="{% url 'issues:leaderboard' %}" class="btn btn-outline-warning w-100">
+                    <i class="bi bi-trophy"></i> Leaderboard
+                </a>
+            </div>
+        </div>
+
+        <!-- Status Legend -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-info-circle"></i> Issue Status
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="d-flex align-items-center mb-2">
+                    <span class="badge bg-warning me-2">Pending</span>
+                    <small class="text-muted">Newly reported, awaiting review</small>
+                </div>
+                <div class="d-flex align-items-center mb-2">
+                    <span class="badge bg-info me-2">In Progress</span>
+                    <small class="text-muted">Being addressed by authorities</small>
+                </div>
+                <div class="d-flex align-items-center">
+                    <span class="badge bg-success me-2">Resolved</span>
+                    <small class="text-muted">Issue has been fixed</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

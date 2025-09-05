@@ -1,0 +1,173 @@
+{% extends 'issues/base.html' %}
+
+{% block title %}{{ issue.title }} - Civic Pulse{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h2 class="mb-0">{{ issue.title }}</h2>
+                <span class="badge {{ issue.get_status_badge_class }} fs-6">
+                    {{ issue.get_status_display }}
+                </span>
+            </div>
+            <div class="card-body">
+                <!-- Issue Image -->
+                {% if issue.image %}
+                    <div class="mb-4">
+                        <img src="{{ issue.image.url }}" class="img-fluid rounded" alt="Issue image">
+                    </div>
+                {% endif %}
+
+                <!-- Description -->
+                <div class="mb-4">
+                    <h5><i class="bi bi-file-text"></i> Description</h5>
+                    <p class="lead">{{ issue.description }}</p>
+                </div>
+
+                <!-- Location -->
+                <div class="mb-4">
+                    <h5><i class="bi bi-geo-alt"></i> Location</h5>
+                    <p class="fs-5">{{ issue.location }}</p>
+                </div>
+
+                <!-- Issue Details -->
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <h6 class="card-title">
+                                    <i class="bi bi-person"></i> Reported By
+                                </h6>
+                                <p class="card-text">
+                                    <a href="{% url 'issues:profile' %}" class="text-decoration-none">
+                                        {{ issue.reported_by.username }}
+                                    </a>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <h6 class="card-title">
+                                    <i class="bi bi-calendar"></i> Reported On
+                                </h6>
+                                <p class="card-text">{{ issue.created_at|date:"F d, Y \a\t g:i A" }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Last Updated -->
+                {% if issue.updated_at != issue.created_at %}
+                    <div class="alert alert-info" role="alert">
+                        <i class="bi bi-clock-history"></i>
+                        <strong>Last updated:</strong> {{ issue.updated_at|date:"F d, Y \a\t g:i A" }}
+                    </div>
+                {% endif %}
+
+                <!-- Action Buttons -->
+                <div class="d-grid gap-2 d-md-flex justify-content-md-start">
+                    <a href="{% url 'issues:home' %}" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left"></i> Back to Issues
+                    </a>
+                    {% if user.is_authenticated and user == issue.reported_by %}
+                        <button class="btn btn-outline-primary" disabled>
+                            <i class="bi bi-pencil"></i> Edit Issue
+                        </button>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="col-lg-4">
+        <!-- Status Information -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-info-circle"></i> Status Information
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="d-flex align-items-center mb-3">
+                    <span class="badge {{ issue.get_status_badge_class }} me-2 fs-6">
+                        {{ issue.get_status_display }}
+                    </span>
+                </div>
+                
+                {% if issue.status == 'pending' %}
+                    <p class="text-muted">
+                        <i class="bi bi-clock"></i>
+                        This issue is pending review by local authorities.
+                    </p>
+                {% elif issue.status == 'in_progress' %}
+                    <p class="text-muted">
+                        <i class="bi bi-gear"></i>
+                        This issue is currently being addressed.
+                    </p>
+                {% elif issue.status == 'resolved' %}
+                    <p class="text-muted">
+                        <i class="bi bi-check-circle"></i>
+                        This issue has been resolved!
+                    </p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Reporter Information -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-person"></i> Reporter
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="flex-shrink-0">
+                        <i class="bi bi-person-circle fs-1 text-muted"></i>
+                    </div>
+                    <div class="flex-grow-1 ms-3">
+                        <h6 class="mb-0">{{ issue.reported_by.username }}</h6>
+                        <small class="text-muted">
+                            Member since {{ issue.reported_by.date_joined|date:"M Y" }}
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Related Actions -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-lightning"></i> Quick Actions
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if user.is_authenticated %}
+                    <a href="{% url 'issues:report_issue' %}" class="btn btn-primary w-100 mb-2">
+                        <i class="bi bi-plus-circle"></i> Report Another Issue
+                    </a>
+                    <a href="{% url 'issues:profile' %}" class="btn btn-outline-secondary w-100 mb-2">
+                        <i class="bi bi-person"></i> My Profile
+                    </a>
+                {% else %}
+                    <a href="{% url 'issues:signup' %}" class="btn btn-primary w-100 mb-2">
+                        <i class="bi bi-person-plus"></i> Join Us
+                    </a>
+                    <a href="{% url 'issues:login' %}" class="btn btn-outline-secondary w-100 mb-2">
+                        <i class="bi bi-box-arrow-in-right"></i> Login
+                    </a>
+                {% endif %}
+                <a href="{% url 'issues:leaderboard' %}" class="btn btn-outline-warning w-100">
+                    <i class="bi bi-trophy"></i> Leaderboard
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

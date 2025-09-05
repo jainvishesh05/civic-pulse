@@ -1,0 +1,187 @@
+{% extends 'issues/base.html' %}
+
+{% block title %}Leaderboard - Civic Pulse{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header bg-warning text-dark">
+                <h2 class="mb-0">
+                    <i class="bi bi-trophy"></i> Community Leaderboard
+                </h2>
+            </div>
+            <div class="card-body">
+                <p class="lead text-muted">
+                    See who's making the biggest impact in your community by reporting issues!
+                </p>
+
+                {% if leaderboard %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th scope="col">Rank</th>
+                                    <th scope="col">User</th>
+                                    <th scope="col">Issues Reported</th>
+                                    <th scope="col">Points</th>
+                                    <th scope="col">Member Since</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for entry in leaderboard %}
+                                    <tr {% if user == entry.user %}class="table-primary"{% endif %}>
+                                        <td>
+                                            {% if forloop.counter == 1 %}
+                                                <i class="bi bi-trophy-fill text-warning"></i>
+                                            {% elif forloop.counter == 2 %}
+                                                <i class="bi bi-award-fill text-secondary"></i>
+                                            {% elif forloop.counter == 3 %}
+                                                <i class="bi bi-award-fill text-warning"></i>
+                                            {% else %}
+                                                <span class="badge bg-secondary">{{ forloop.counter }}</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <i class="bi bi-person-circle fs-4 text-muted me-2"></i>
+                                                <div>
+                                                    <strong>{{ entry.user.username }}</strong>
+                                                    {% if user == entry.user %}
+                                                        <span class="badge bg-primary ms-1">You</span>
+                                                    {% endif %}
+                                                    <br>
+                                                    <small class="text-muted">
+                                                        {{ entry.user.first_name }} {{ entry.user.last_name }}
+                                                    </small>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-info fs-6">{{ entry.issue_count }}</span>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-success fs-6">{{ entry.points }}</span>
+                                        </td>
+                                        <td>
+                                            <small class="text-muted">
+                                                {{ entry.user.date_joined|date:"M Y" }}
+                                            </small>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="alert alert-info" role="alert">
+                        <i class="bi bi-info-circle"></i>
+                        No issues have been reported yet. Be the first to make a difference in your community!
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="col-lg-4">
+        <!-- Points System -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-star"></i> Points System
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="d-flex align-items-center mb-3">
+                    <i class="bi bi-plus-circle text-success fs-4 me-3"></i>
+                    <div>
+                        <strong>Report Issue</strong><br>
+                        <small class="text-muted">+10 points</small>
+                    </div>
+                </div>
+                <div class="d-flex align-items-center mb-3">
+                    <i class="bi bi-check-circle text-primary fs-4 me-3"></i>
+                    <div>
+                        <strong>Issue Resolved</strong><br>
+                        <small class="text-muted">+5 bonus points</small>
+                    </div>
+                </div>
+                <div class="d-flex align-items-center">
+                    <i class="bi bi-trophy text-warning fs-4 me-3"></i>
+                    <div>
+                        <strong>Top Reporter</strong><br>
+                        <small class="text-muted">Monthly recognition</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Your Stats -->
+        {% if user.is_authenticated %}
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="bi bi-person"></i> Your Stats
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-6">
+                            <h4 class="text-primary">
+                                {% for entry in leaderboard %}
+                                    {% if entry.user == user %}{{ entry.issue_count }}{% endif %}
+                                {% empty %}0{% endfor %}
+                            </h4>
+                            <small class="text-muted">Issues Reported</small>
+                        </div>
+                        <div class="col-6">
+                            <h4 class="text-success">
+                                {% for entry in leaderboard %}
+                                    {% if entry.user == user %}{{ entry.points }}{% endif %}
+                                {% empty %}0{% endfor %}
+                            </h4>
+                            <small class="text-muted">Total Points</small>
+                        </div>
+                    </div>
+                    <hr>
+                    <div class="text-center">
+                        <a href="{% url 'issues:report_issue' %}" class="btn btn-primary">
+                            <i class="bi bi-plus-circle"></i> Report Issue
+                        </a>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+
+        <!-- Quick Actions -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-lightning"></i> Quick Actions
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if user.is_authenticated %}
+                    <a href="{% url 'issues:report_issue' %}" class="btn btn-primary w-100 mb-2">
+                        <i class="bi bi-plus-circle"></i> Report Issue
+                    </a>
+                    <a href="{% url 'issues:profile' %}" class="btn btn-outline-secondary w-100 mb-2">
+                        <i class="bi bi-person"></i> My Profile
+                    </a>
+                {% else %}
+                    <a href="{% url 'issues:signup' %}" class="btn btn-primary w-100 mb-2">
+                        <i class="bi bi-person-plus"></i> Sign Up
+                    </a>
+                    <a href="{% url 'issues:login' %}" class="btn btn-outline-secondary w-100 mb-2">
+                        <i class="bi bi-box-arrow-in-right"></i> Login
+                    </a>
+                {% endif %}
+                <a href="{% url 'issues:home' %}" class="btn btn-outline-info w-100">
+                    <i class="bi bi-house"></i> View All Issues
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
